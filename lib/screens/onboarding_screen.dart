@@ -16,19 +16,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     "subtitle":
         "Create a unique emotional story that describes better than words",
     "image": "lib/images/onboarding_1.png",
-    "color": Colors.purple,
+    "color": Color(0xFF6C63FF),
   },
   {
     "title": "Manage your tasks",
     "subtitle": "Organize all your daily tasks in one place",
     "image": "lib/images/onboarding_2.png",
-    "color": Colors.green,
+    "color": Color(0xFF4CAF50),
   },
   {
     "title": "Stay productive",
     "subtitle": "Track progress and stay focused every day",
     "image": "lib/images/onboarding_3.png",
-    "color": Colors.orange,
+    "color": Color(0xFFFF9800),
   },
 ];
 
@@ -51,119 +51,164 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   pages[index]["title"],
                   pages[index]["subtitle"],
                   pages[index]["image"],
-                  pages[index]["color"],
                 );
               },
             ),
           ),
 
-Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  children: List.generate(
+Transform.translate(
+  offset: const Offset(0, -320),
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: List.generate(
     pages.length,
-    (index) => AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.all(4),
-      height: 8,
-      width: _currentPage == index ? 20 : 8,
-      decoration: BoxDecoration(
-        color: _currentPage == index
-            ? pages[_currentPage]["color"]
-            : Colors.grey,
-        borderRadius: BorderRadius.circular(20),
+    (index) => GestureDetector(
+      onTap: () {
+        _controller.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        margin: const EdgeInsets.all(6),
+        height: 8,
+        width: _currentPage == index ? 24 : 8,
+        decoration: BoxDecoration(
+          color: _currentPage == index
+              ? pages[_currentPage]["color"]
+              : Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(20),
+        ),
       ),
     ),
   ),
 ),
-
+),
+const SizedBox(height: 32),
 const SizedBox(height: 24),
+const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
 
-// NEXT-ის და BACK BUTTONS 
-Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-  child: Row(
+  Widget _buildPage(String title, String subtitle, String imagePath) {
+  return SizedBox.expand(
+  child: Stack(
     children: [
-      if (_currentPage > 0)
-        TextButton(
-          onPressed: () {
-            _controller.previousPage(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.ease,
-            );
-          },
-          child: const Text("Back"),
-        ),
-
-      const Spacer(),
-
-      ElevatedButton(
-  onPressed: () {
-    if (_currentPage < pages.length - 1) {
-      _controller.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.ease,
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
-        ),
-      );
-    }
-  },
-  child: Text(
-    _currentPage == pages.length - 1
-        ? "Get Started"
-        : "Next",
+      // image
+     Positioned(
+  top: 0,
+  left: 0,
+  right: 0,
+  child: SizedBox(
+    height: 380,
+    child: Image.asset(
+      imagePath,
+      fit: BoxFit.contain, 
+      alignment: Alignment.topCenter,
+    ),
   ),
 ),
+
+      // white card
+      Positioned(
+        bottom: 0,
+        left: 0,
+        right: 0,
+        child: Container(
+          height: 330,
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(30),
+            ),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white,
+                Color(0xFFF8F7FF),
+              ],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              children: [
+                const SizedBox(height: 48),
+
+                // title
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 37,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                    letterSpacing: -0.8,
+                    color: Color(0xFF2F394B),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // subtitle
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: Color(0xFF8D8D8D),
+                  ),
+                ),
+
+                const Spacer(),
+
+                // get started button
+                Container(
+                  width: 295,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF8B78FF),
+                        Color(0xFF5451D6),
+                      ],
+                    ),
+                  ),
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const HomeScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      "Get Started",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+        ),
+      ),
     ],
   ),
-),
-
-const SizedBox(height: 40),
-
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPage(String title, String subtitle, String imagePath, Color color) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-  imagePath,
-  height: 260,
-  fit: BoxFit.contain,
-),
-
-          const SizedBox(height: 40),
-
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.grey,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  );
+}
 }
