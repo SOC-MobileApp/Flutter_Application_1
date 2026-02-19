@@ -1,10 +1,140 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'home_screen.dart';
 
-class CalendarScreen extends StatelessWidget {
+class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
   @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+class _CalendarScreenState extends State<CalendarScreen> {
+  late DateTime now;
+  late DateTime selectedDate;
+  late DateTime currentMonthDate;
+final ScrollController _scrollController = ScrollController();
+Widget _hourItem(DateTime time) {
+  return SizedBox(
+    height: hourHeight,
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: Text(
+        DateFormat.j().format(time),
+        style: const TextStyle(color: Colors.grey),
+      ),
+    ),
+  );
+}
+
+@override
+void initState() {
+  super.initState();
+  now = DateTime.now();
+  selectedDate = now;
+  currentMonthDate = DateTime(now.year, now.month);
+}
+static const int startHourConst = 9;
+static const int endHourConst = 18;
+static const double hourHeight = 80;
+
+final Map<int, List<Map<String, dynamic>>> tasksByDay = {
+  -1: [
+    {
+      "title": "Frontend Planning",
+      "names": "Saber & Mike",
+      "time": "9:00 AM - 10:00 AM",
+      "color": Color(0xFF29BAE2),
+      "avatars": [
+        "lib/images/saber.jpg",
+        "lib/images/mike.jpg",
+      ],
+    },
+  ],
+  0: [
+    {
+      "title": "Information Architecture",
+      "names": "Saber & Oro",
+      "time": "9:00 AM - 10:00 AM",
+      "color": Color(0xFFFF9E2D),
+      "avatars": [
+        "lib/images/saber.jpg",
+        "lib/images/oro.png",
+      ],
+    },
+    {
+      "title": "Software Testing",
+      "names": "Saber & Mike",
+      "time": "11:00 AM - 12:00 PM",
+      "color": Color(0xFF29BAE2),
+      "avatars": [
+        "lib/images/saber.jpg",
+        "lib/images/mike.jpg",
+      ],
+    },
+    {
+      "title": "Mobile App Design",
+      "names": "Mike & Oro",
+      "time": "1:00 PM - 2:00 PM",
+      "color": Color(0xFFFF1B5E),
+      "avatars": [
+        "lib/images/mike.jpg",
+        "lib/images/oro.png",
+      ],
+    },
+  ],
+  1: [
+    {
+      "title": "Client Meeting",
+      "names": "Oro & Mike",
+      "time": "9:00 AM - 10:00 AM",
+      "color": Color(0xFFFF1B5E),
+      "avatars": [
+        "lib/images/oro.png",
+        "lib/images/mike.jpg",
+      ],
+    },
+  ],
+};
+
+@override
   Widget build(BuildContext context) {
+    final DateTime monthBase = currentMonthDate;
+final String currentMonth =
+    DateFormat('MMMM').format(monthBase);
+List<Widget> _buildTasksForSelectedDay() {
+  final int dayOffset =
+      selectedDate.difference(DateTime(now.year, now.month, now.day)).inDays;
+
+  final tasks = tasksByDay[dayOffset] ?? [];
+
+  return tasks.map((task) {
+   final startTimeString = task["time"].split(" - ")[0]; 
+
+int startHour = int.parse(startTimeString.split(":")[0]);
+
+if (startTimeString.contains("PM") && startHour != 12) {
+  startHour += 12;
+}
+
+double top = (startHour - startHourConst) * hourHeight;
+
+if (startHour > 10) {
+  top += hourHeight;
+}
+    return Positioned(
+      top: top,
+      left: 70,
+      right: 16,
+      child: _TaskTile(
+        title: task["title"],
+        names: task["names"],
+        time: task["time"],
+        color: task["color"],
+        avatars: List<String>.from(task["avatars"]),
+      ),
+    );
+  }).toList();
+}
     return Scaffold(
      backgroundColor: Colors.white,      
       body: Padding(
@@ -32,30 +162,49 @@ const SizedBox(height: 12),
 
 Row(
   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  crossAxisAlignment: CrossAxisAlignment.center,
   children: [
-    Text(
-      '← Mar',
-      style: TextStyle(
-        fontSize: 16, // bigger
-        fontWeight: FontWeight.w500,
-        color: Colors.black,
+    GestureDetector(
+      onTap: () {
+        setState(() {
+          currentMonthDate =
+              DateTime(currentMonthDate.year, currentMonthDate.month - 1);
+        });
+      },
+      child: Row(
+        children: [
+          const Icon(Icons.arrow_back_ios, size: 16),
+          const SizedBox(width: 4),
+          Text(
+            DateFormat.MMM().format(
+              DateTime(currentMonthDate.year, currentMonthDate.month - 1),
+            ),
+          ),
+        ],
       ),
     ),
     Text(
-      'April',
-      style: TextStyle(
-        fontSize: 20,
+      currentMonth,
+      style: const TextStyle(
+        fontSize: 22,
         fontWeight: FontWeight.bold,
-        color: Colors.black,
       ),
     ),
-    Text(
-      'May →',
-      style: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-        color: Colors.black,
+    GestureDetector(
+      onTap: () {
+        setState(() {
+          currentMonthDate = DateTime(currentMonthDate.year, currentMonthDate.month + 1);
+        });
+      },
+      child: Row(
+        children: [
+          Text(
+            DateFormat.MMM().format(
+              DateTime(currentMonthDate.year, currentMonthDate.month + 1),
+            ),
+          ),
+          const SizedBox(width: 4),
+          const Icon(Icons.arrow_forward_ios, size: 16),
+        ],
       ),
     ),
   ],
@@ -63,16 +212,50 @@ Row(
 
 const SizedBox(height: 24),
 
-            // Dates
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                _DateCircle("4", "Sat", false),
-                _DateCircle("5", "Sun", true),
-                _DateCircle("6", "Mon", false),
-                _DateCircle("7", "Tue", false),
-              ],
+  // Dates
+SizedBox(
+  height: 150,
+  child: Scrollbar(
+  controller: _scrollController,
+  thumbVisibility: true,
+  thickness: 6,
+  radius: const Radius.circular(10),
+  child: SingleChildScrollView(
+    controller: _scrollController,
+
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(7, (index) {
+          final DateTime baseDate = DateTime(
+            currentMonthDate.year,
+            currentMonthDate.month,
+            now.day,
+          );
+          final DateTime date = baseDate.add(Duration(days: index - 1));
+          final bool isSelected =
+              date.year == selectedDate.year &&
+              date.month == selectedDate.month &&
+              date.day == selectedDate.day;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  selectedDate = date;
+                });
+              },
+              child: _DateCircle(
+                date.day.toString(),
+                DateFormat('EEE').format(date),
+                isSelected,
+              ),
             ),
+          );
+        }),
+      ),
+    ),
+  ),
+),
 
             const SizedBox(height: 24),
 
@@ -83,156 +266,142 @@ const SizedBox(height: 24),
 
             const SizedBox(height: 16),
 
-           Stack(
-  children: [
-    Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-   Column(
-  children: const [
-    Text("9AM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 55),
-    Text("10AM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 20), // space for dot + line
-    Text("10AM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 20),
-    Text("11AM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 55),
-    Text("12PM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 50),
-    Text("1PM", style: TextStyle(color: Colors.grey)),
-    SizedBox(height: 55),
-    Text("2PM", style: TextStyle(color: Colors.grey)),
-  ],
-),
-    const SizedBox(width: 16),
-    Expanded(
-      child: Column(
-        children: const [
-          _TaskTile(
-  title: "Information Architecture",
-  names: "Saber & Oro",
-  time: "9:00 AM - 10:00 AM",
-  color: Color(0xFFFF9E2D),
-  avatars: [
-    "lib/images/saber.jpg",
-    "lib/images/oro.png",
-  ],
-),
-_TaskTile(
-  title: "Software Testing",
-  names: "Saber & Mike",
-  time: "11:00 AM - 12:00 PM",
-  color: Color(0xFF29BAE2),
-  avatars: [
-    "lib/images/saber.jpg",
-    "lib/images/mike.jpg",
-  ],
-),
-_TaskTile(
-  title: "Mobile App Design",
-  names: "Mike & Oro",
-  time: "1:00 PM - 2:00 PM",
-  color: Color(0xFFFF1B5E),
-  avatars: [
-    "lib/images/mike.jpg",
-    "lib/images/oro.png",
-  ],
-),
-        ],
-      ),
-    ),
-  ],
-),
-Positioned(
-  top: 124, 
-  left: 56,
-  child: Container(
-    width: 10,
-    height: 10,
-    decoration: const BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: LinearGradient(
-        colors: [Color(0xFF8B78FF), Color(0xFF5451D6)],
-      ),
-    ),
+           SizedBox(
+  height: (endHourConst - startHourConst + 2) * hourHeight,
+  child: Stack(
+    children: [
+      // HOURS COLUMN
+     Column(
+  children: List.generate(
+    endHourConst - startHourConst + 1,
+    (index) {
+      final hour = startHourConst + index;
+      final time = DateTime(0, 0, 0, hour);
+      if (hour == 10) {
+        return Column(
+          children: [
+            _hourItem(time),
+            _hourItem(time), // second 10AM
+          ],
+        );
+      }
+      return _hourItem(time);
+    },
   ),
 ),
-Positioned(
-  top: 128,
-  left: 72,
-  child: Container(
-    width: 260,
-    height: 2,
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        colors: [Color(0xFF8B78FF), Color(0xFF5451D6)],
+      Positioned(
+      top: ((10 - startHourConst + 1) * hourHeight),
+        left: 60,
+        right: 16,
+        child: Row(
+          children: const [
+            CircleAvatar(
+              radius: 5,
+              backgroundColor: Color(0xFF8B78FF),
+            ),
+            SizedBox(width: 6),
+            Expanded(
+              child: Divider(
+                thickness: 2,
+                color: Color(0xFF8B78FF),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
+      // TASKS (POSITIONED BY TIME)
+      ..._buildTasksForSelectedDay(),
+    ],
   ),
 ),
-      ],
-    ),
           ],
         ),
        ),
       ), 
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(24),
+      bottomNavigationBar: Stack(
+  clipBehavior: Clip.none,
+  children: [
+    // Navigation Bar
+    Container(
+      height: 90,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: 1, // calendar selected
-          elevation: 0,
-          backgroundColor: Colors.transparent,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: const Color(0xFF6C63FF),
-          unselectedItemColor: Colors.grey,
-          onTap: (index) {
-            if (index == 0) {
-              Navigator.pop(context); // go back to home
-            }
-          },
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-  icon: Column(
-    children: [
-      Container(
-        padding: EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Color(0xFF8B78FF),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Icon(Icons.calendar_today, color: Colors.white),
-      ),     
-    ],
-  ),
-  label: "",
-),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              label: "",
-            ),
-          ],
-        ),
+        ],
       ),
+      child: BottomNavigationBar(
+        currentIndex: 1,
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF6C63FF),
+        unselectedItemColor: Colors.grey,
+        onTap: (index) {
+  if (index == 0) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HomeScreen(),
+      ),
+    );
+  }
+},
+        items: [
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Home.png",
+              width: 24,
+              height: 24,
+              color: const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Calendar.png",
+              width: 18,
+              height: 20,
+              color: const Color(0xFF6C63FF),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Chat.png",
+              width: 20,
+              height: 20,
+              color: const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Profile_icon.png",
+              width: 16,
+              height: 20,
+              color: const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+        ],
+      ),
+    ),
+    Positioned(
+  bottom: 0,
+  left: MediaQuery.of(context).size.width * 0.32,
+  child: Image.asset(
+    "lib/images/Vector 1.png",
+    width: 71,
+    height: 21,
+  ),
+),
+  ],
+),
     );
   }
 }
@@ -322,7 +491,8 @@ class _TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 35),
+      
+      margin: const EdgeInsets.only(bottom: 30),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       decoration: BoxDecoration(
   borderRadius: BorderRadius.circular(15),
@@ -382,4 +552,4 @@ Row(
       ),
     );
   }
-}
+} 

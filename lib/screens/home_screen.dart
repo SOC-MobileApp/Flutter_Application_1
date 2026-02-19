@@ -174,53 +174,91 @@ class HomeScreen extends StatelessWidget {
       ),
 
       // Bottom navigation (მარტო სახლი და კალენდრი მუშაობს)
-      bottomNavigationBar: Container(
-  decoration: const BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.vertical(
-      top: Radius.circular(24),
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black12,
-        blurRadius: 10,
-      ),
-    ],
-  ),
-  child: BottomNavigationBar(
-    currentIndex: 0,
-    elevation: 0,
-    backgroundColor: Colors.transparent,
-    type: BottomNavigationBarType.fixed,
-    selectedItemColor: const Color(0xFF6C63FF),
-    unselectedItemColor: Colors.grey,
-    onTap: (index) {
-      if (index == 1) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const CalendarScreen(),
+      bottomNavigationBar: Stack(
+  clipBehavior: Clip.none,
+  children: [
+    // Navigation Bar
+    Container(
+      height: 90,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 10,
           ),
-        );
-      }
-    },
-    items: [
-      BottomNavigationBarItem(
-  icon: Container(
-    padding: EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Color(0xFF6C63FF),
-      borderRadius: BorderRadius.circular(20),
+        ],
+      ),
+      child: BottomNavigationBar(
+        currentIndex: 0,
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFF6C63FF),
+        unselectedItemColor: Colors.grey,
+        onTap: (index) {
+          if (index == 1) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CalendarScreen(),
+              ),
+            );
+          }
+        },
+        items: [
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Home.png",
+              width: 24,
+              height: 24,
+              color: const Color(0xFF6C63FF),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Calendar.png",
+              width: 18,
+              height: 20,
+              color: const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Chat.png",
+              width: 20,
+              height: 20,
+              color: const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+          BottomNavigationBarItem(
+            icon: Image.asset(
+              "lib/images/Profile_icon.png",
+              width: 16,
+              height: 20,
+              color:  const Color(0xFFD4E1F5),
+            ),
+            label: "",
+          ),
+        ],
+      ),
     ),
-    child: Icon(Icons.home, color: Colors.white),
-  ),
-  label: " ",
-),
-      BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: ""),
-      BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: ""),
-      BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: ""),
-    ],
-  ),
+
+    Positioned(
+      bottom: 0,
+      left: 16, 
+      child: Image.asset(
+        "lib/images/Vector 1.png",
+        width: 71,
+        height: 21,
+        fit: BoxFit.contain,
+      ),
+    ),
+  ],
 ),
     );
   }
