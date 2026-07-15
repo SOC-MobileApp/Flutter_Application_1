@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'home_screen.dart';
+import 'main_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
-
+  
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -31,7 +31,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     "color": Color(0xFFFF9800),
   },
 ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,7 +54,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               },
             ),
           ),
-
 Transform.translate(
   offset: const Offset(0, -320),
   child: Row(
@@ -93,7 +91,6 @@ const SizedBox(height: 40),
       ),
     );
   }
-
   Widget _buildPage(String title, String subtitle, String imagePath) {
   return SizedBox.expand(
   child: Stack(
@@ -112,7 +109,6 @@ const SizedBox(height: 40),
     ),
   ),
 ),
-
       // white card
       Positioned(
         bottom: 0,
@@ -138,7 +134,6 @@ const SizedBox(height: 40),
             child: Column(
               children: [
                 const SizedBox(height: 48),
-
                 // title
                 Text(
                   title,
@@ -151,9 +146,7 @@ const SizedBox(height: 40),
                     color: Color(0xFF2F394B),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 // subtitle
                 Text(
                   subtitle,
@@ -164,9 +157,7 @@ const SizedBox(height: 40),
                     color: Color(0xFF8D8D8D),
                   ),
                 ),
-
                 const Spacer(),
-
                 // get started button
                 Container(
                   width: 295,
@@ -187,7 +178,7 @@ const SizedBox(height: 40),
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const HomeScreen(),
+                          builder: (_) => const MainScreen(),
                         ),
                       );
                     },
@@ -208,7 +199,7 @@ const SizedBox(height: 40),
         ),
       ),
     ],
-  ),
+   ),
   );
-}
+ }
 }
